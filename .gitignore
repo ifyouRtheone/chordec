@@ -1,0 +1,33 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+dist/
+build/
+
+# Node
+node_modules/
+frontend/dist/
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+Thumbs.db
+.DS_Store
+
+# Demo audio files (large, not source code)
+demo/
+
+# Uploaded files (temp analysis artifacts)
+backend/uploads/
+
+# Images/screenshots
+img/
+
+# Env
+.env
+.venv/
+venv/

@@ -1,0 +1,88 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+/*
+  Palette — warm studio dark (OKLCH)
+  Scene: guitarist at 10pm, single warm lamp, focused listening
+*/
+
+:root {
+  /* Surfaces */
+  --bg:            oklch(0.145 0.006 80);
+  --bg-raised:     oklch(0.18 0.006 80);
+  --bg-elevated:   oklch(0.215 0.007 80);
+
+  /* Borders & dividers */
+  --border:        oklch(0.25 0.006 80);
+  --border-subtle: oklch(0.22 0.005 80);
+
+  /* Text */
+  --text-primary:  oklch(0.89 0.004 80);
+  --text-body:     oklch(0.65 0.008 80);
+  --text-muted:    oklch(0.42 0.008 80);
+
+  /* Accent — warm amber, used sparingly (~8% of surface) */
+  --accent:        oklch(0.72 0.17 75);
+  --accent-dim:    oklch(0.52 0.13 75);
+  --accent-glow:   oklch(0.72 0.17 75 / 0.35);
+  --accent-subtle: oklch(0.72 0.17 75 / 0.12);
+
+  /* Harmony (left-hand / bass) — cool teal, complementary to amber */
+  --harmony:       oklch(0.65 0.12 215);
+  --harmony-dim:   oklch(0.47 0.10 215);
+  --harmony-glow:  oklch(0.65 0.12 215 / 0.30);
+  --harmony-subtle: oklch(0.65 0.12 215 / 0.10);
+
+  /* Piano white keys */
+  --key-white:     oklch(0.85 0.012 85);
+  --key-white-dim: oklch(0.30 0.012 85);
+  --key-black:     oklch(0.16 0.005 80);
+  --key-black-top: oklch(0.22 0.005 80);
+
+  /* Radii */
+  --radius: 8px;
+  --radius-sm: 5px;
+
+  /* Type */
+  --sans: "Inter", system-ui, -apple-system, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
+}
+
+html {
+  font-size: 15px;
+}
+
+body {
+  font-family: var(--sans);
+  background: var(--bg);
+  color: var(--text-body);
+  line-height: 1.5;
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+#root {
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+}
+
+button {
+  font-family: var(--sans);
+  cursor: pointer;
+  border: none;
+  outline: none;
+  background: none;
+  color: inherit;
+}
+
+button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
