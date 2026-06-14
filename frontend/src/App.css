@@ -7,6 +7,9 @@
   display: flex;
   flex-direction: column;
   padding: 0 28px;
+  /* Scale the entire UI 1.3x — uniformly enlarges fonts, spacing,
+     shadows, borders, scrollbars without re-tuning every length. */
+  zoom: 1.3;
 }
 
 /* ===== Header ===== */
@@ -60,6 +63,84 @@
   display: flex;
   align-items: center;
   gap: 8px;
+}
+
+/* ===== Theme picker ===== */
+
+.theme-picker {
+  position: relative;
+}
+
+.theme-picker-btn {
+  width: 28px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 0;
+  background: var(--bg-raised);
+  transition: border-color 0.2s, background 0.2s;
+}
+
+.theme-picker-btn:hover {
+  border-color: var(--accent-dim);
+  background: var(--bg-elevated);
+}
+
+.theme-swatch {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 1px solid oklch(0 0 0 / 0.3);
+  flex-shrink: 0;
+}
+
+.theme-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  min-width: 170px;
+  padding: 6px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: 0 8px 24px oklch(0 0 0 / 0.4);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  z-index: 50;
+}
+
+.theme-option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 10px;
+  border-radius: var(--radius-sm);
+  font-size: 0.78rem;
+  color: var(--text-body);
+  text-align: left;
+  background: none;
+  border: none;
+  transition: background 0.15s, color 0.15s;
+}
+
+.theme-option:hover {
+  background: var(--accent-subtle);
+  color: var(--text-primary);
+}
+
+.theme-option.active {
+  background: var(--accent-subtle);
+  color: var(--accent);
+}
+
+.theme-name {
+  font-family: var(--sans);
+  font-weight: 500;
 }
 
 /* ===== Main ===== */
@@ -315,8 +396,9 @@
 }
 
 .timeline-scroll {
-  overflow-x: auto;
-  padding-bottom: 4px;
+  /* Chord blocks are percentage-positioned within the visible width,
+     so there is never real horizontal overflow — no scrollbar needed. */
+  overflow: hidden;
   height: 100%;
 }
 
@@ -402,10 +484,12 @@
 }
 
 .piano {
+  --white-count: 52;
   position: relative;
   height: 140px;
-  min-width: 280px;
-  background: oklch(0.4 0.01 75); /* visible seam color */
+  /* 88-key default: ~14px per white key keeps it scannable on phones */
+  min-width: calc(var(--white-count) * 14px);
+  background: var(--border); /* visible seam color, follows theme */
   border-radius: 0 0 5px 5px;
   overflow: hidden;
 }
@@ -420,52 +504,91 @@
 
 .white-key {
   flex: 1 1 0;
-  min-width: 18px;
+  min-width: 14px;
   background: var(--key-white);
   border-radius: 0 0 4px 4px;
-  transition: background 0.25s ease-out, box-shadow 0.25s ease-out;
+  transform: translateY(0);
+  transform-origin: top center;
+  /* Release: slow ease-out — felt-damped key returning to rest */
+  transition:
+    background 0.25s ease-out,
+    box-shadow 0.25s ease-out,
+    transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 /* Melody (right hand, >= C4) — warm amber */
 .white-key.active.melody {
   background: var(--accent);
-  box-shadow: 0 0 20px var(--accent-glow) inset;
-  transition: background 0.05s ease-out, box-shadow 0.05s ease-out;
+  box-shadow:
+    0 0 24px var(--accent-glow) inset,
+    inset 0 6px 8px oklch(0 0 0 / 0.35),
+    inset 0 -2px 4px oklch(0 0 0 / 0.15);
+  /* Attack: fast — finger striking the key. Drop is deep enough to read. */
+  transform: translateY(5px) scaleY(0.985);
+  transition:
+    background 0.05s ease-out,
+    box-shadow 0.05s ease-out,
+    transform 0.05s ease-out;
 }
 
 /* Harmony (left hand, < C4) — cool teal */
 .white-key.active.harmony {
   background: var(--harmony);
-  box-shadow: 0 0 20px var(--harmony-glow) inset;
-  transition: background 0.05s ease-out, box-shadow 0.05s ease-out;
+  box-shadow:
+    0 0 24px var(--harmony-glow) inset,
+    inset 0 6px 8px oklch(0 0 0 / 0.35),
+    inset 0 -2px 4px oklch(0 0 0 / 0.15);
+  transform: translateY(5px) scaleY(0.985);
+  transition:
+    background 0.05s ease-out,
+    box-shadow 0.05s ease-out,
+    transform 0.05s ease-out;
 }
 
 /* Black keys overlaid on top */
 .black-key {
   position: absolute;
   top: 0;
-  width: calc(100% / 35 * 0.62);
-  min-width: 11px;
+  width: calc(100% / var(--white-count) * 0.62);
+  min-width: 9px;
   height: 60%;
-  transform: translateX(-50%);
+  transform: translateX(-50%) translateY(0) scaleY(1);
+  transform-origin: top center;
   background: linear-gradient(to bottom, var(--key-black-top) 0%, var(--key-black) 100%);
   border-radius: 0 0 3px 3px;
-  box-shadow: 0 2px 4px oklch(0 0 0 / 0.4);
+  box-shadow: 0 3px 6px oklch(0 0 0 / 0.5);
   z-index: 2;
-  transition: background 0.25s ease-out, box-shadow 0.25s ease-out;
+  transition:
+    background 0.25s ease-out,
+    box-shadow 0.25s ease-out,
+    transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
   pointer-events: none;
 }
 
 .black-key.active.melody {
-  background: linear-gradient(to bottom, var(--accent-dim) 0%, oklch(0.42 0.13 75) 100%);
-  box-shadow: 0 2px 4px oklch(0 0 0 / 0.4), 0 0 14px var(--accent-glow);
-  transition: background 0.05s ease-out, box-shadow 0.05s ease-out;
+  background: linear-gradient(to bottom, var(--accent-dim) 0%, var(--accent) 100%);
+  box-shadow:
+    0 0 1px oklch(0 0 0 / 0.6),
+    0 0 16px var(--accent-glow),
+    inset 0 4px 5px oklch(0 0 0 / 0.45);
+  transform: translateX(-50%) translateY(4px) scaleY(0.92);
+  transition:
+    background 0.05s ease-out,
+    box-shadow 0.05s ease-out,
+    transform 0.05s ease-out;
 }
 
 .black-key.active.harmony {
-  background: linear-gradient(to bottom, var(--harmony-dim) 0%, oklch(0.36 0.08 215) 100%);
-  box-shadow: 0 2px 4px oklch(0 0 0 / 0.4), 0 0 14px var(--harmony-glow);
-  transition: background 0.05s ease-out, box-shadow 0.05s ease-out;
+  background: linear-gradient(to bottom, var(--harmony-dim) 0%, var(--harmony) 100%);
+  box-shadow:
+    0 0 1px oklch(0 0 0 / 0.6),
+    0 0 16px var(--harmony-glow),
+    inset 0 4px 5px oklch(0 0 0 / 0.45);
+  transform: translateX(-50%) translateY(4px) scaleY(0.92);
+  transition:
+    background 0.05s ease-out,
+    box-shadow 0.05s ease-out,
+    transform 0.05s ease-out;
 }
 
 /* ===== Debug panel ===== */

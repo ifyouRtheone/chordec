@@ -9,40 +9,43 @@
 /*
   Palette — warm studio dark (OKLCH)
   Scene: guitarist at 10pm, single warm lamp, focused listening
+
+  Themes are switched via [data-theme] on <html>. Default is "amber".
 */
 
-:root {
-  /* Surfaces */
-  --bg:            oklch(0.145 0.006 80);
-  --bg-raised:     oklch(0.18 0.006 80);
-  --bg-elevated:   oklch(0.215 0.007 80);
+:root,
+:root[data-theme="amber"] {
+  /* Surfaces — warm neutral dark, lifted off pure black */
+  --bg:            oklch(0.175 0.008 75);
+  --bg-raised:     oklch(0.21 0.008 75);
+  --bg-elevated:   oklch(0.245 0.009 75);
 
   /* Borders & dividers */
-  --border:        oklch(0.25 0.006 80);
-  --border-subtle: oklch(0.22 0.005 80);
+  --border:        oklch(0.28 0.008 75);
+  --border-subtle: oklch(0.245 0.007 75);
 
   /* Text */
-  --text-primary:  oklch(0.89 0.004 80);
-  --text-body:     oklch(0.65 0.008 80);
-  --text-muted:    oklch(0.42 0.008 80);
+  --text-primary:  oklch(0.91 0.005 75);
+  --text-body:     oklch(0.68 0.009 75);
+  --text-muted:    oklch(0.46 0.009 75);
 
-  /* Accent — warm amber, used sparingly (~8% of surface) */
-  --accent:        oklch(0.72 0.17 75);
-  --accent-dim:    oklch(0.52 0.13 75);
-  --accent-glow:   oklch(0.72 0.17 75 / 0.35);
-  --accent-subtle: oklch(0.72 0.17 75 / 0.12);
+  /* Accent — warm amber */
+  --accent:        oklch(0.74 0.17 75);
+  --accent-dim:    oklch(0.54 0.13 75);
+  --accent-glow:   oklch(0.74 0.17 75 / 0.35);
+  --accent-subtle: oklch(0.74 0.17 75 / 0.12);
 
-  /* Harmony (left-hand / bass) — cool teal, complementary to amber */
-  --harmony:       oklch(0.65 0.12 215);
-  --harmony-dim:   oklch(0.47 0.10 215);
-  --harmony-glow:  oklch(0.65 0.12 215 / 0.30);
-  --harmony-subtle: oklch(0.65 0.12 215 / 0.10);
+  /* Harmony — cool teal, complementary to amber */
+  --harmony:       oklch(0.66 0.12 215);
+  --harmony-dim:   oklch(0.48 0.10 215);
+  --harmony-glow:  oklch(0.66 0.12 215 / 0.30);
+  --harmony-subtle: oklch(0.66 0.12 215 / 0.10);
 
-  /* Piano white keys */
-  --key-white:     oklch(0.85 0.012 85);
-  --key-white-dim: oklch(0.30 0.012 85);
-  --key-black:     oklch(0.16 0.005 80);
-  --key-black-top: oklch(0.22 0.005 80);
+  /* Piano keys */
+  --key-white:     oklch(0.86 0.012 85);
+  --key-white-dim: oklch(0.32 0.012 85);
+  --key-black:     oklch(0.18 0.005 75);
+  --key-black-top: oklch(0.24 0.005 75);
 
   /* Radii */
   --radius: 8px;
@@ -51,6 +54,93 @@
   /* Type */
   --sans: "Inter", system-ui, -apple-system, sans-serif;
   --mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
+}
+
+/* ===== Slate Night — cool blue-gray, electric cyan accent ===== */
+:root[data-theme="slate"] {
+  --bg:            oklch(0.205 0.018 245);
+  --bg-raised:     oklch(0.245 0.020 245);
+  --bg-elevated:   oklch(0.285 0.022 245);
+
+  --border:        oklch(0.32 0.020 245);
+  --border-subtle: oklch(0.28 0.018 245);
+
+  --text-primary:  oklch(0.92 0.010 245);
+  --text-body:     oklch(0.70 0.018 245);
+  --text-muted:    oklch(0.50 0.020 245);
+
+  --accent:        oklch(0.74 0.14 225);
+  --accent-dim:    oklch(0.55 0.12 225);
+  --accent-glow:   oklch(0.74 0.14 225 / 0.38);
+  --accent-subtle: oklch(0.74 0.14 225 / 0.14);
+
+  --harmony:       oklch(0.70 0.16 345);
+  --harmony-dim:   oklch(0.52 0.14 345);
+  --harmony-glow:  oklch(0.70 0.16 345 / 0.32);
+  --harmony-subtle: oklch(0.70 0.16 345 / 0.12);
+
+  --key-white:     oklch(0.87 0.014 240);
+  --key-white-dim: oklch(0.34 0.014 240);
+  --key-black:     oklch(0.20 0.015 245);
+  --key-black-top: oklch(0.26 0.015 245);
+}
+
+/* ===== Plum Velvet — warm burgundy, peach accent, anti-black ===== */
+:root[data-theme="plum"] {
+  --bg:            oklch(0.215 0.030 355);
+  --bg-raised:     oklch(0.255 0.032 355);
+  --bg-elevated:   oklch(0.295 0.034 355);
+
+  --border:        oklch(0.34 0.030 355);
+  --border-subtle: oklch(0.30 0.028 355);
+
+  --text-primary:  oklch(0.93 0.015 355);
+  --text-body:     oklch(0.72 0.024 355);
+  --text-muted:    oklch(0.52 0.028 355);
+
+  --accent:        oklch(0.78 0.15 60);
+  --accent-dim:    oklch(0.58 0.13 60);
+  --accent-glow:   oklch(0.78 0.15 60 / 0.40);
+  --accent-subtle: oklch(0.78 0.15 60 / 0.14);
+
+  --harmony:       oklch(0.70 0.13 295);
+  --harmony-dim:   oklch(0.52 0.11 295);
+  --harmony-glow:  oklch(0.70 0.13 295 / 0.32);
+  --harmony-subtle: oklch(0.70 0.13 295 / 0.12);
+
+  --key-white:     oklch(0.88 0.020 60);
+  --key-white-dim: oklch(0.36 0.020 60);
+  --key-black:     oklch(0.22 0.025 355);
+  --key-black-top: oklch(0.28 0.025 355);
+}
+
+/* ===== Forest — deep mossy green, warm gold accent ===== */
+:root[data-theme="forest"] {
+  --bg:            oklch(0.198 0.020 155);
+  --bg-raised:     oklch(0.238 0.022 155);
+  --bg-elevated:   oklch(0.278 0.024 155);
+
+  --border:        oklch(0.32 0.022 155);
+  --border-subtle: oklch(0.28 0.020 155);
+
+  --text-primary:  oklch(0.92 0.012 155);
+  --text-body:     oklch(0.70 0.020 155);
+  --text-muted:    oklch(0.50 0.024 155);
+
+  --accent:        oklch(0.78 0.16 85);
+  --accent-dim:    oklch(0.58 0.14 85);
+  --accent-glow:   oklch(0.78 0.16 85 / 0.38);
+  --accent-subtle: oklch(0.78 0.16 85 / 0.14);
+
+  --harmony:       oklch(0.66 0.10 175);
+  --harmony-dim:   oklch(0.48 0.09 175);
+  --harmony-glow:  oklch(0.66 0.10 175 / 0.32);
+  --harmony-subtle: oklch(0.66 0.10 175 / 0.12);
+
+  --key-white:     oklch(0.87 0.018 85);
+  --key-white-dim: oklch(0.34 0.018 85);
+  --key-black:     oklch(0.20 0.018 155);
+  --key-black-top: oklch(0.26 0.018 155);
 }
 
 html {

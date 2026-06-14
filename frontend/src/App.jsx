@@ -1,4 +1,4 @@
-import { useState, useCallback } from "react";
+import { useState, useCallback, useEffect } from "react";
 import { useAnalysis } from "./hooks/useAnalysis";
 import { audioUrl, midiUrl } from "./api";
 import FileUpload from "./components/FileUpload";
@@ -7,6 +7,7 @@ import CurrentChord from "./components/CurrentChord";
 import ChordTimeline from "./components/ChordTimeline";
 import PianoKeyboard from "./components/PianoKeyboard";
 import DebugPanel from "./components/DebugPanel";
+import ThemePicker, { getInitialTheme, applyTheme } from "./components/ThemePicker";
 import "./App.css";
 
 export default function App() {
@@ -14,6 +15,11 @@ export default function App() {
   const [currentTime, setCurrentTime] = useState(0);
   const [isPlaying, setIsPlaying] = useState(false);
   const [fileName, setFileName] = useState("");
+  const [theme, setTheme] = useState(getInitialTheme);
+
+  useEffect(() => {
+    applyTheme(theme);
+  }, [theme]);
 
   const handleFile = useCallback(
     (file) => {
@@ -55,6 +61,7 @@ export default function App() {
               New
             </button>
           )}
+          <ThemePicker theme={theme} onChange={setTheme} />
         </div>
       </header>
 
