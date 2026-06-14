@@ -175,7 +175,7 @@
   transition: border-color 0.25s;
 }
 .dropzone:hover {
-  border-color: oklch(0.55 0.08 75);
+  border-color: var(--accent-dim);
 }
 .dropzone.dragover {
   border-color: var(--accent);
@@ -396,9 +396,10 @@
 }
 
 .timeline-scroll {
-  /* Chord blocks are percentage-positioned within the visible width,
-     so there is never real horizontal overflow — no scrollbar needed. */
-  overflow: hidden;
+  /* Auto-scroll horizontally when the timeline is longer than the
+     viewport (long songs). Short songs fit and show no scrollbar. */
+  overflow-x: auto;
+  overflow-y: hidden;
   height: 100%;
 }
 
@@ -473,6 +474,90 @@
   font-size: 0.6rem;
   color: var(--text-muted);
   transform: translateX(-50%);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+/* Edge ticks: avoid clipping by anchoring instead of centering. */
+.timeline-tick.first {
+  transform: translateX(0);
+  left: 0 !important;
+}
+.timeline-tick.last {
+  transform: translateX(-100%);
+}
+
+/* ===== Custom scrollbars (global + all scrollable regions) =====
+   Slim, themed, rests transparent until hovered. */
+
+/* ── Vertical (page-level + All chords list) ── */
+html {
+  scrollbar-width: thin;
+  scrollbar-color: var(--accent-dim) var(--bg);
+}
+
+html::-webkit-scrollbar,
+.debug-segment-list::-webkit-scrollbar {
+  width: 6px;
+  background: transparent;
+}
+
+/* ── Horizontal (timeline + piano) ── */
+.timeline-scroll,
+.piano-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: var(--accent-dim) transparent;
+}
+
+.timeline-scroll::-webkit-scrollbar,
+.piano-scroll::-webkit-scrollbar {
+  height: 6px;
+  width: 6px;
+  background: transparent;
+}
+
+/* ── Tracks ── */
+html::-webkit-scrollbar-track,
+.debug-segment-list::-webkit-scrollbar-track {
+  background: var(--bg);
+  border-radius: 3px;
+}
+
+.timeline-scroll::-webkit-scrollbar-track,
+.piano-scroll::-webkit-scrollbar-track {
+  background: transparent;
+  border-radius: 3px;
+  margin: 0 4px;
+}
+
+.debug-segment-list::-webkit-scrollbar-track {
+  margin: 4px 0;
+}
+
+/* ── Thumbs ── */
+html::-webkit-scrollbar-thumb,
+.timeline-scroll::-webkit-scrollbar-thumb,
+.piano-scroll::-webkit-scrollbar-thumb,
+.debug-segment-list::-webkit-scrollbar-thumb {
+  background: var(--accent-dim);
+  border-radius: 3px;
+}
+
+html::-webkit-scrollbar-thumb:hover,
+.timeline-scroll:hover::-webkit-scrollbar-thumb,
+.piano-scroll:hover::-webkit-scrollbar-thumb,
+.debug-segment-list:hover::-webkit-scrollbar-thumb,
+.timeline-scroll::-webkit-scrollbar-thumb:hover,
+.piano-scroll::-webkit-scrollbar-thumb:hover,
+.debug-segment-list::-webkit-scrollbar-thumb:hover {
+  background: var(--accent);
+}
+
+/* ── Corners ── */
+.timeline-scroll::-webkit-scrollbar-corner,
+.piano-scroll::-webkit-scrollbar-corner,
+.debug-segment-list::-webkit-scrollbar-corner {
+  background: transparent;
 }
 
 /* ===== Piano keyboard ===== */
@@ -767,6 +852,31 @@
   text-overflow: ellipsis;
   flex: 1;
   min-width: 0;
+}
+
+/* ── Clickable chord rows inside the chord analysis panel ── */
+.debug-seg-name {
+  font-weight: 500;
+  white-space: nowrap;
+  flex: 1;
+  min-width: 0;
+}
+
+.debug-segment-row.chord-row {
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+  user-select: none;
+  border-radius: 3px;
+}
+
+.debug-segment-row.chord-row:hover {
+  background: var(--accent-subtle);
+  color: var(--text-primary);
+}
+
+.debug-segment-row.chord-row.current:hover {
+  background: var(--accent-subtle);
+  color: var(--accent);
 }
 
 /* ===== Footer ===== */

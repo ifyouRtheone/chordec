@@ -16,6 +16,7 @@ export default function App() {
   const [isPlaying, setIsPlaying] = useState(false);
   const [fileName, setFileName] = useState("");
   const [theme, setTheme] = useState(getInitialTheme);
+  const [seekTo, setSeekTo] = useState(null);
 
   useEffect(() => {
     applyTheme(theme);
@@ -33,7 +34,14 @@ export default function App() {
     setCurrentTime(0);
     setIsPlaying(false);
     setFileName("");
+    setSeekTo(null);
     reset();
+  };
+
+  // Seek: update the display AND trigger an audio-element seek.
+  const handleSeek = (time) => {
+    setCurrentTime(time);
+    setSeekTo(time);
   };
 
   const audioSrc =
@@ -96,6 +104,8 @@ export default function App() {
                 duration={result.duration}
                 onTimeUpdate={setCurrentTime}
                 onPlayState={setIsPlaying}
+                seekTo={seekTo}
+                onSeekDone={() => setSeekTo(null)}
               />
             </section>
 
@@ -108,12 +118,13 @@ export default function App() {
               />
             </section>
 
-            {/* Debug panel */}
+            {/* Chord analysis panel */}
             <DebugPanel
               notes={result.notes}
               chords={result.chords}
               currentTime={currentTime}
               duration={result.duration}
+              onSeek={handleSeek}
             />
 
             {/* Chord timeline */}
@@ -122,7 +133,7 @@ export default function App() {
                 chords={result.chords}
                 duration={result.duration}
                 currentTime={currentTime}
-                onSeek={(t) => setCurrentTime(t)}
+                onSeek={handleSeek}
               />
             </section>
           </div>

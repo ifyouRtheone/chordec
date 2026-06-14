@@ -89,7 +89,7 @@ def _detect_frame(frame: np.ndarray, threshold_ratio: float = 0.12,
             break
         best = strong[np.argmax(residual[strong])]
         midi = 36 + int(round(best / 3))
-        if 36 <= midi <= 95:
+        if 21 <= midi <= 108:
             found.append((midi, residual[best]))
         peak_value = residual[best]
         # Zero out ±3 bins (±1 semitone) — CQT spectral spread at low
@@ -193,6 +193,10 @@ def _extract_notes_basic_pitch(audio_path: str | Path, sr: int = 22050) -> List[
     basic-pitch is a pre-trained CNN for multi-pitch detection; it outputs clean
     note events (onset, offset, pitch, velocity) without the spectral-leakage or
     harmonic-ghosting issues of STFT/CQT-based approaches.
+
+    Uses default basic-pitch thresholds (onset=0.5, frame=0.3). Range is
+    clamped to the full 88-key piano (A0-C8, MIDI 21-108) so the frontend
+    keyboard can display every detected note.
     """
     try:
         from basic_pitch.inference import predict
@@ -201,13 +205,16 @@ def _extract_notes_basic_pitch(audio_path: str | Path, sr: int = 22050) -> List[
         return []
 
     audio_path = str(audio_path)
-    _, _, note_events = predict(audio_path, ICASSP_2022_MODEL_PATH)
+    _, _, note_events = predict(
+        audio_path,
+        ICASSP_2022_MODEL_PATH,
+    )
 
     if not note_events:
         return []
 
-    # Build a note-event timeline: (start, end, pitch_list) tuples
-    # Merge consecutive identical pitch sets into segments
+    # Build a note-event timeline: (start, end, pitch_list) tuples.
+    # Merge consecutive identical pitch sets into segments.
 
     # Collect all time boundaries where the active-note set changes
     boundaries: set[float] = {0.0}
@@ -222,8 +229,9 @@ def _extract_notes_basic_pitch(audio_path: str | Path, sr: int = 22050) -> List[
         mid_t = (t0 + t1) / 2
         active_pitches = []
         for start, end, pitch, *_ in note_events:
-            if start <= mid_t < end and 36 <= round(pitch) <= 95:
-                active_pitches.append(int(round(pitch)))
+            p = round(pitch)
+            if start <= mid_t < end and 21 <= p <= 108:
+                active_pitches.append(int(p))
 
         pitches = sorted(set(active_pitches))
         if segments and segments[-1].pitches == pitches:

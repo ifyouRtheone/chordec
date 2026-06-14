@@ -30,9 +30,10 @@ npm run dev
 - **调性检测**：基于 Krumhansl-Schmuckler 心理声学模板自动识别大/小调
 - **Roman numeral 级数**：每个和弦标注对应调性中的级数 (I, ii, V7...)
 - **多音高检测**：Spotify basic-pitch CNN 模型做 polyphonic pitch detection
-- **钢琴键盘**：5 个八度 (C2-B6)，播放时实时高亮活跃音符
-- **和弦时间轴**：彩色和弦块 + 播放头联动
-- **Debug 面板**：显示当前音高、MIDI 编号、和弦、附近音符片段
+- **钢琴键盘**：完整 88 键 (A0-C8)，播放时实时高亮活跃音符，带有琴键按压下沉/回弹动画
+- **和弦时间轴**：彩色和弦块 + 播放头联动，长歌曲自动横向滚动，播放头跟随
+- **和弦分析面板**：显示当前和弦、活跃音高、全曲和弦列表，点击和弦行跳转到对应时间
+- **配色主题**：4 套主题 (Amber Studio / Slate Night / Plum Velvet / Forest)，一键切换，自动记忆
 
 ## 项目结构
 
@@ -59,9 +60,10 @@ chordec/
             ├── FileUpload.jsx        # 拖拽上传
             ├── WaveformPlayer.jsx    # 播放控制 + 进度条
             ├── CurrentChord.jsx      # 当前和弦大字 + Roman numeral
-            ├── ChordTimeline.jsx     # 和弦时间轴
-            ├── PianoKeyboard.jsx     # 钢琴键盘 (C2-B6, 60键)
-            └── DebugPanel.jsx        # 诊断面板 (音高/和弦/片段)
+            ├── ChordTimeline.jsx     # 和弦时间轴 + 播放头自动跟随
+            ├── PianoKeyboard.jsx     # 钢琴键盘 (A0-C8, 88键) + 按压动画
+            ├── DebugPanel.jsx        # 和弦分析面板 (当前和弦/音高/全曲和弦列表)
+            └── ThemePicker.jsx       # 主题切换器 (4 套配色)
 ```
 
 ## 支持的和弦类型
@@ -107,7 +109,7 @@ chordec/
 - **多音高检测**: Spotify basic-pitch (TensorFlow CNN) 或 CQT + 迭代谐波剥离 (备用)
 - **调性检测**: Krumhansl-Schmuckler 24-key profile correlation
 - **后端**: FastAPI + uvicorn (Python 3.11)
-- **前端**: React + Vite, 纯 CSS (OKLCH 暖暗色系)
+- **前端**: React + Vite, 纯 CSS (OKLCH 色域, 4 套主题, 暗色 studio 风格)
 
 ## 工作原理
 
