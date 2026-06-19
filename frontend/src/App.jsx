@@ -7,14 +7,14 @@ import CurrentChord from "./components/CurrentChord";
 import ChordTimeline from "./components/ChordTimeline";
 import PianoKeyboard from "./components/PianoKeyboard";
 import DebugPanel from "./components/DebugPanel";
-import ThemePicker, { getInitialTheme, applyTheme } from "./components/ThemePicker";
+import ThemePicker from "./components/ThemePicker";
+import { getInitialTheme, applyTheme } from "./theme";
 import "./App.css";
 
 export default function App() {
   const { status, result, taskId, fileType, error, analyze, reset } = useAnalysis();
   const [currentTime, setCurrentTime] = useState(0);
   const [isPlaying, setIsPlaying] = useState(false);
-  const [fileName, setFileName] = useState("");
   const [theme, setTheme] = useState(getInitialTheme);
   const [seekTo, setSeekTo] = useState(null);
 
@@ -24,7 +24,6 @@ export default function App() {
 
   const handleFile = useCallback(
     (file) => {
-      setFileName(file.name);
       analyze(file);
     },
     [analyze]
@@ -33,7 +32,6 @@ export default function App() {
   const handleReset = () => {
     setCurrentTime(0);
     setIsPlaying(false);
-    setFileName("");
     setSeekTo(null);
     reset();
   };

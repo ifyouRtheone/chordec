@@ -34,6 +34,7 @@ export default function DebugPanel({ notes, chords, currentTime, duration, onSee
   const listRef = useRef(null);
   const userScrolledAtRef = useRef(0);
   const userInteractingRef = useRef(false);
+  const lastCenteredIdxRef = useRef(-1);
 
   const activePitches = useMemo(
     () => findActiveNotes(notes, currentTime),
@@ -55,6 +56,7 @@ export default function DebugPanel({ notes, chords, currentTime, duration, onSee
       (c) => currentTime >= c.start && currentTime < c.end
     );
     if (idx < 0) return;
+    if (idx === lastCenteredIdxRef.current) return;
     const row = el.children[idx];
     if (!row) return;
 
@@ -65,6 +67,7 @@ export default function DebugPanel({ notes, chords, currentTime, duration, onSee
     const rowMidInList = rowRect.top - listRect.top + rowRect.height / 2;
     const target = el.scrollTop + rowMidInList - el.clientHeight / 2;
     const maxScroll = el.scrollHeight - el.clientHeight;
+    lastCenteredIdxRef.current = idx;
     el.scrollTo({
       top: Math.max(0, Math.min(target, maxScroll)),
       behavior: "smooth",
@@ -79,6 +82,7 @@ export default function DebugPanel({ notes, chords, currentTime, duration, onSee
 
     const markUserScroll = () => {
       userScrolledAtRef.current = performance.now();
+      lastCenteredIdxRef.current = -1;
     };
     const onPointerDown = () => {
       userInteractingRef.current = true;

@@ -145,8 +145,12 @@ export default function WaveformPlayer({ audioSrc, midiSrc, duration, onTimeUpda
       {audioSrc && <audio ref={audioRef} src={audioSrc} crossOrigin="anonymous" preload="auto" />}
 
       <div className="player-controls">
-        <button className="btn-play" onClick={togglePlay}>
-          {playing ? "⏸" : "▶"}
+        <button
+          className={`btn-play ${playing ? "playing" : ""}`}
+          onClick={togglePlay}
+          aria-label={playing ? "Pause" : "Play"}
+        >
+          <span className="play-icon" aria-hidden="true" />
         </button>
         <span className="player-time">
           {fmt(time)} / {fmt(totalDuration)}

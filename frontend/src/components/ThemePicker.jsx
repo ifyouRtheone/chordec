@@ -1,32 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-
-const THEMES = [
-  { id: "amber",  name: "Amber Studio", swatchAccent: "oklch(0.74 0.17 75)",   swatchBg: "oklch(0.175 0.008 75)" },
-  { id: "slate",  name: "Slate Night",  swatchAccent: "oklch(0.74 0.14 225)",  swatchBg: "oklch(0.205 0.018 245)" },
-  { id: "plum",   name: "Plum Velvet",  swatchAccent: "oklch(0.78 0.15 60)",   swatchBg: "oklch(0.215 0.030 355)" },
-  { id: "forest", name: "Forest",       swatchAccent: "oklch(0.78 0.16 85)",   swatchBg: "oklch(0.198 0.020 155)" },
-];
-
-const STORAGE_KEY = "chordec-theme";
-
-export function getInitialTheme() {
-  try {
-    const stored = localStorage.getItem(STORAGE_KEY);
-    if (stored && THEMES.some((t) => t.id === stored)) return stored;
-  } catch {}
-  return "amber";
-}
-
-export function applyTheme(id) {
-  document.documentElement.setAttribute("data-theme", id);
-  try {
-    localStorage.setItem(STORAGE_KEY, id);
-  } catch {}
-}
-
-// Apply at module load so first paint already uses the chosen theme,
-// preventing a flash of the default amber palette before React mounts.
-applyTheme(getInitialTheme());
+import { THEMES } from "../theme";
 
 export default function ThemePicker({ theme, onChange }) {
   const [open, setOpen] = useState(false);

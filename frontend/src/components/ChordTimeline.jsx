@@ -69,9 +69,10 @@ export default function ChordTimeline({ chords, duration, currentTime, onSeek })
 
   const colorMap = useMemo(() => {
     const colors = [
-      "#6366f1", "#8b5cf6", "#a855f7", "#d946ef",
-      "#ec4899", "#f43f5e", "#ef4444", "#f97316",
-      "#eab308", "#22c55e", "#14b8a6", "#06b6d4",
+      "oklch(0.62 0.15 35)", "oklch(0.68 0.16 70)", "oklch(0.64 0.14 110)",
+      "oklch(0.60 0.12 155)", "oklch(0.62 0.13 205)", "oklch(0.63 0.14 250)",
+      "oklch(0.64 0.14 290)", "oklch(0.66 0.15 330)", "oklch(0.58 0.12 15)",
+      "oklch(0.70 0.13 85)", "oklch(0.59 0.10 185)", "oklch(0.67 0.12 315)",
     ];
     const map = {};
     let idx = 0;
