@@ -130,6 +130,10 @@ def analyze_midi(midi_path: str | Path) -> AnalysisResult:
     for c in chords:
         c.roman = chord_to_roman(c.root_pc, c.quality, key_root, key_mode)
 
+    # Label inversions using note data
+    from .chords import label_inversions
+    label_inversions(chords, notes)
+
     duration = float(times[-1]) if len(times) > 0 else 0.0
 
     return AnalysisResult(

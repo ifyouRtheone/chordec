@@ -42,8 +42,7 @@ export default function ChordTimeline({ chords, duration, currentTime, onSeek })
     return () => scrollEl.removeEventListener("scroll", onScroll);
   }, []);
 
-  // Auto-scroll the timeline so the playhead stays visible. Only nudges
-  // when the playhead approaches the viewport edge — and stays out of
+  // Auto-scroll the timeline so the playhead stays centered. Stays out of
   // the way for USER_SCROLL_HOLD_MS after a manual scroll so dragging
   // the scrollbar doesn't spring back.
   useEffect(() => {
@@ -54,17 +53,15 @@ export default function ChordTimeline({ chords, duration, currentTime, onSeek })
     }
     const totalWidth = scrollEl.scrollWidth;
     if (totalWidth <= scrollEl.clientWidth) return; // no scroll needed
+
     const playheadX = (currentTime / duration) * totalWidth;
-    const visibleStart = scrollEl.scrollLeft;
-    const visibleEnd = visibleStart + scrollEl.clientWidth;
-    const margin = 80;
-    let target = null;
-    if (playheadX < visibleStart + margin) {
-      target = Math.max(0, playheadX - margin);
-    } else if (playheadX > visibleEnd - margin) {
-      target = playheadX - scrollEl.clientWidth + margin;
-    }
-    if (target != null && Math.abs(target - scrollEl.scrollLeft) > 1) {
+    const maxScroll = totalWidth - scrollEl.clientWidth;
+    const target = Math.max(
+      0,
+      Math.min(playheadX - scrollEl.clientWidth / 2, maxScroll)
+    );
+
+    if (Math.abs(target - scrollEl.scrollLeft) > 1) {
       programmaticScrollRef.current = true;
       scrollEl.scrollLeft = target;
     }
@@ -72,9 +69,10 @@ export default function ChordTimeline({ chords, duration, currentTime, onSeek })
 
   const colorMap = useMemo(() => {
     const colors = [
-      "#6366f1", "#8b5cf6", "#a855f7", "#d946ef",
-      "#ec4899", "#f43f5e", "#ef4444", "#f97316",
-      "#eab308", "#22c55e", "#14b8a6", "#06b6d4",
+      "oklch(0.62 0.15 35)", "oklch(0.68 0.16 70)", "oklch(0.64 0.14 110)",
+      "oklch(0.60 0.12 155)", "oklch(0.62 0.13 205)", "oklch(0.63 0.14 250)",
+      "oklch(0.64 0.14 290)", "oklch(0.66 0.15 330)", "oklch(0.58 0.12 15)",
+      "oklch(0.70 0.13 85)", "oklch(0.59 0.10 185)", "oklch(0.67 0.12 315)",
     ];
     const map = {};
     let idx = 0;
