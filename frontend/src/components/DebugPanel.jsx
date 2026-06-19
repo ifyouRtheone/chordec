@@ -2,6 +2,7 @@ import { useMemo, useEffect, useRef } from "react";
 
 const NOTE_NAMES = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
 const MELODY_SPLIT = 60; // C4
+const USER_SCROLL_HOLD_MS = 2500;
 
 function midiToName(midi) {
   const name = NOTE_NAMES[midi % 12];
@@ -32,6 +33,7 @@ function findActiveNotes(notes, currentTime) {
 export default function DebugPanel({ notes, chords, currentTime, duration, onSeek }) {
   const listRef = useRef(null);
   const userScrolledAtRef = useRef(0);
+  const userInteractingRef = useRef(false);
 
   const activePitches = useMemo(
     () => findActiveNotes(notes, currentTime),
@@ -42,14 +44,13 @@ export default function DebugPanel({ notes, chords, currentTime, duration, onSee
     [chords, currentTime]
   );
 
-  // Auto-scroll the All chords list so the current chord stays visible.
+  // Auto-scroll the All chords list so the current chord stays centered.
   // Defers to manual scrolling for 2.5s after the user touches the list.
   useEffect(() => {
     const el = listRef.current;
     if (!el || chords.length === 0) return;
-    if (performance.now() - userScrolledAtRef.current < 2500) return;
+    if (performance.now() - userScrolledAtRef.current < USER_SCROLL_HOLD_MS) return;
 
-    // Find the row for the current chord
     const idx = chords.findIndex(
       (c) => currentTime >= c.start && currentTime < c.end
     );
@@ -57,16 +58,53 @@ export default function DebugPanel({ notes, chords, currentTime, duration, onSee
     const row = el.children[idx];
     if (!row) return;
 
-    row.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    // Use viewport geometry instead of offsetTop: offsetTop can be relative to
+    // a different offsetParent and may point at the wrong chord after scrolling.
+    const listRect = el.getBoundingClientRect();
+    const rowRect = row.getBoundingClientRect();
+    const rowMidInList = rowRect.top - listRect.top + rowRect.height / 2;
+    const target = el.scrollTop + rowMidInList - el.clientHeight / 2;
+    const maxScroll = el.scrollHeight - el.clientHeight;
+    el.scrollTo({
+      top: Math.max(0, Math.min(target, maxScroll)),
+      behavior: "smooth",
+    });
   }, [currentTime, chords]);
 
-  // Detect manual scroll on the list so auto-scroll stays out of the way.
+  // Detect real user interaction. Do not treat programmatic scrollTo() events as
+  // manual scrolling, otherwise auto-follow immediately pauses itself.
   useEffect(() => {
     const el = listRef.current;
     if (!el) return;
-    const onScroll = () => { userScrolledAtRef.current = performance.now(); };
+
+    const markUserScroll = () => {
+      userScrolledAtRef.current = performance.now();
+    };
+    const onPointerDown = () => {
+      userInteractingRef.current = true;
+      markUserScroll();
+    };
+    const onPointerUp = () => {
+      userInteractingRef.current = false;
+      markUserScroll();
+    };
+    const onScroll = () => {
+      if (userInteractingRef.current) markUserScroll();
+    };
+
+    el.addEventListener("wheel", markUserScroll, { passive: true });
+    el.addEventListener("touchmove", markUserScroll, { passive: true });
+    el.addEventListener("pointerdown", onPointerDown, { passive: true });
     el.addEventListener("scroll", onScroll, { passive: true });
-    return () => el.removeEventListener("scroll", onScroll);
+    window.addEventListener("pointerup", onPointerUp);
+
+    return () => {
+      el.removeEventListener("wheel", markUserScroll);
+      el.removeEventListener("touchmove", markUserScroll);
+      el.removeEventListener("pointerdown", onPointerDown);
+      el.removeEventListener("scroll", onScroll);
+      window.removeEventListener("pointerup", onPointerUp);
+    };
   }, []);
 
   return (

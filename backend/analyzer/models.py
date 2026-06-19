@@ -51,6 +51,7 @@ class AnalysisResult:
                     "label": e.label,
                     "roman": e.roman,
                     "confidence": round(e.confidence, 3),
+                    **({"bass_pc": e.bass_pc} if e.bass_pc is not None else {}),
                 }
                 for e in self.chords
             ],

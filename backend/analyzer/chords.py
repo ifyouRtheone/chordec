@@ -85,11 +85,12 @@ class ChordEvent:
     """A chord detected over a time segment."""
     start: float       # seconds
     end: float         # seconds
-    label: str         # e.g. "Am7"
+    label: str         # e.g. "Am7", "C/E"
     root_pc: int       # 0-11
     quality: str       # e.g. "min7"
     confidence: float  # 0-1
     roman: str = ""    # Roman numeral relative to song key, e.g. "vi7"
+    bass_pc: int | None = None  # bass note pitch class (0-11), None if root position
 
 
 # Prior penalty for power chords — they're mostly an artifact of weak thirds in
@@ -256,3 +257,69 @@ def segment_chords(chroma_frames: np.ndarray, times: np.ndarray,
               if e.end - e.start >= min_duration and e.label != "N.C."]
 
     return merged
+
+
+def label_inversions(chords: List[ChordEvent],
+                     notes: List["NoteSegment"]) -> None:
+    """Annotate chord labels with inversion information based on detected bass notes.
+
+    Uses the multi-pitch note data (which carries octave information) to
+    determine the lowest (bass) note during each chord segment.  If the bass
+    is not the root, appends a slash-bass suffix (e.g. "C/E", "Am7/G").
+
+    Chords are mutated in-place: ``label``, ``bass_pc``, and (if the bass
+    changes the chord identity) ``roman`` are updated.
+    """
+    from .models import NoteSegment  # late import to avoid circular dependency
+
+    if not notes or not chords:
+        return
+
+    for chord in chords:
+        if chord.root_pc < 0:
+            continue
+
+        intervals = CHORD_TEMPLATES.get(chord.quality)
+        if intervals is None:
+            continue
+
+        # Collect the lowest MIDI pitch from every note segment that overlaps
+        # this chord.  Use the median bass note to be robust against brief
+        # passing tones.
+        bass_candidates: list[int] = []
+        for seg in notes:
+            if not seg.pitches:
+                continue
+            # Overlap check
+            if seg.start < chord.end and seg.end > chord.start:
+                bass_candidates.append(min(seg.pitches))
+
+        if not bass_candidates:
+            continue
+
+        bass_candidates.sort()
+        bass_midi = bass_candidates[len(bass_candidates) // 2]  # median
+        bass_pc = bass_midi % 12
+
+        # Chord tones (pitch classes) for this chord
+        chord_tones = {(chord.root_pc + iv) % 12 for iv in intervals}
+
+        if bass_pc == chord.root_pc:
+            # Root position — nothing to change
+            chord.bass_pc = chord.root_pc
+            continue
+
+        if bass_pc not in chord_tones:
+            # Bass note is not a chord tone — skip (could be a passing /
+            # pedal tone).  We still record it for the frontend.
+            chord.bass_pc = bass_pc
+            continue
+
+        # Valid inversion
+        bass_name = PC_NAMES[bass_pc]
+        chord.bass_pc = bass_pc
+        chord.label = f"{chord.label}/{bass_name}"
+
+        # Append bass to Roman numeral as well, e.g. "I/3" → "I/E"
+        if chord.roman:
+            chord.roman = f"{chord.roman}/{bass_name}"

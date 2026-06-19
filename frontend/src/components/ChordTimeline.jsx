@@ -42,8 +42,7 @@ export default function ChordTimeline({ chords, duration, currentTime, onSeek })
     return () => scrollEl.removeEventListener("scroll", onScroll);
   }, []);
 
-  // Auto-scroll the timeline so the playhead stays visible. Only nudges
-  // when the playhead approaches the viewport edge — and stays out of
+  // Auto-scroll the timeline so the playhead stays centered. Stays out of
   // the way for USER_SCROLL_HOLD_MS after a manual scroll so dragging
   // the scrollbar doesn't spring back.
   useEffect(() => {
@@ -54,17 +53,15 @@ export default function ChordTimeline({ chords, duration, currentTime, onSeek })
     }
     const totalWidth = scrollEl.scrollWidth;
     if (totalWidth <= scrollEl.clientWidth) return; // no scroll needed
+
     const playheadX = (currentTime / duration) * totalWidth;
-    const visibleStart = scrollEl.scrollLeft;
-    const visibleEnd = visibleStart + scrollEl.clientWidth;
-    const margin = 80;
-    let target = null;
-    if (playheadX < visibleStart + margin) {
-      target = Math.max(0, playheadX - margin);
-    } else if (playheadX > visibleEnd - margin) {
-      target = playheadX - scrollEl.clientWidth + margin;
-    }
-    if (target != null && Math.abs(target - scrollEl.scrollLeft) > 1) {
+    const maxScroll = totalWidth - scrollEl.clientWidth;
+    const target = Math.max(
+      0,
+      Math.min(playheadX - scrollEl.clientWidth / 2, maxScroll)
+    );
+
+    if (Math.abs(target - scrollEl.scrollLeft) > 1) {
       programmaticScrollRef.current = true;
       scrollEl.scrollLeft = target;
     }
